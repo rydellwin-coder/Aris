@@ -30,6 +30,27 @@ jobs:
           unzip -q "$ZIP_FILE" -d extracted
 
       - name: Build APK
+      
+      - name: Fix Java Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/lst/app/build.gradle.kts")
+          s = p.read_text()
+          needle = "    compileSdk = 35\n"
+          addition = """    compileOptions {
+          sourceCompatibility = JavaVersion.VERSION_17
+          targetCompatibility = JavaVersion.VERSION_17
+          }
+          kotlinOptions {
+          jvmTarget = "17"
+          }
+          """
+          if needle not in s:
+              raise SystemExit("compileSdk not found")
+          p.write_text(s.replace(needle, needle + addition, 1))
+          PY
+
         working-directory: extracted/lst
         run: gradle --no-daemon assembleDebug
 
