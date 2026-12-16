@@ -29,8 +29,6 @@ jobs:
           ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
           unzip -q "$ZIP_FILE" -d extracted
 
-      - name: Build APK
-      
       - name: Fix Java Kotlin compatibility
         run: |
           python3 - <<'PY'
@@ -39,11 +37,11 @@ jobs:
           s = p.read_text()
           needle = "    compileSdk = 35\n"
           addition = """    compileOptions {
-          sourceCompatibility = JavaVersion.VERSION_17
-          targetCompatibility = JavaVersion.VERSION_17
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
           }
           kotlinOptions {
-          jvmTarget = "17"
+              jvmTarget = "17"
           }
           """
           if needle not in s:
@@ -51,6 +49,7 @@ jobs:
           p.write_text(s.replace(needle, needle + addition, 1))
           PY
 
+      - name: Build APK
         working-directory: extracted/lst
         run: gradle --no-daemon assembleDebug
 
